@@ -1,0 +1,52 @@
+# 阶段 6.1 架构对比：ResNet18（CIFAR 适配，从头训练）
+# 与最终基线 CNN 使用相同数据划分、增强与训练预算（50 epoch）
+
+experiment_name: resnet18_scratch
+seed: 42
+device: auto
+
+data:
+  root: ./data
+  num_classes: 10
+  val_size: 5000
+  batch_size: 128
+  num_workers: 4
+  pin_memory: true
+  mean: [0.5, 0.5, 0.5]
+  std: [0.5, 0.5, 0.5]
+  augmentation:
+    random_crop: true
+    crop_padding: 4
+    horizontal_flip: true
+    color_jitter: true
+    jitter_brightness: 0.2
+    jitter_contrast: 0.2
+    jitter_saturation: 0.2
+    rotation: false
+    rotation_degrees: 10
+    random_erasing: false
+
+model:
+  name: resnet18
+  pretrained: false
+
+train:
+  epochs: 50
+  optimizer: sgd
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 0.0005
+  scheduler: cosine
+  warmup_epochs: 1
+  min_lr_ratio: 0.0
+  label_smoothing: 0.0
+  grad_clip: 1.0
+  amp: true
+  log_interval: 100
+  early_stopping:
+    enabled: true
+    patience: 10
+    min_delta: 0.001
+
+output:
+  dir: ./outputs

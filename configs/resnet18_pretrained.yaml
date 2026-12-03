@@ -1,0 +1,54 @@
+# 阶段 6.2 迁移学习：ImageNet 预训练 ResNet18 微调
+# CIFAR 适配：3x3 stem + 无 maxpool；conv1 与 fc 重新初始化
+# 预训练模型收敛更快，使用较小学习率与 30 epoch
+
+experiment_name: resnet18_pretrained
+seed: 42
+device: auto
+
+data:
+  root: ./data
+  num_classes: 10
+  val_size: 5000
+  batch_size: 128
+  num_workers: 4
+  pin_memory: true
+  # 预训练模型使用 ImageNet 归一化统计量
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+  augmentation:
+    random_crop: true
+    crop_padding: 4
+    horizontal_flip: true
+    color_jitter: false
+    jitter_brightness: 0.2
+    jitter_contrast: 0.2
+    jitter_saturation: 0.2
+    rotation: false
+    rotation_degrees: 10
+    random_erasing: false
+
+model:
+  name: resnet18
+  pretrained: true
+
+train:
+  epochs: 30
+  optimizer: sgd
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  scheduler: cosine
+  warmup_epochs: 1
+  min_lr_ratio: 0.0
+  label_smoothing: 0.0
+  grad_clip: 1.0
+  amp: true
+  log_interval: 100
+  early_stopping:
+    enabled: true
+    patience: 8
+    min_delta: 0.001
+
+output:
+  dir: ./outputs

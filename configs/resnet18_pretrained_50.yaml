@@ -1,0 +1,53 @@
+# 阶段 6.3 预训练 ResNet18 长训练确认（50 epoch）
+# 与 resnet18_pretrained.yaml 相同，仅延长训练预算
+
+experiment_name: resnet18_pretrained_50
+seed: 42
+split_seed: 42      # 数据划分固定；多种子实验只改变训练种子
+device: auto
+
+data:
+  root: ./data
+  num_classes: 10
+  val_size: 5000
+  batch_size: 128
+  num_workers: 4
+  pin_memory: true
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+  augmentation:
+    random_crop: true
+    crop_padding: 4
+    horizontal_flip: true
+    color_jitter: false
+    jitter_brightness: 0.2
+    jitter_contrast: 0.2
+    jitter_saturation: 0.2
+    rotation: false
+    rotation_degrees: 10
+    random_erasing: false
+
+model:
+  name: resnet18
+  pretrained: true
+
+train:
+  epochs: 50
+  optimizer: sgd
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  scheduler: cosine
+  warmup_epochs: 1
+  min_lr_ratio: 0.0
+  label_smoothing: 0.0
+  grad_clip: 1.0
+  amp: true
+  log_interval: 100
+  early_stopping:
+    enabled: true
+    patience: 10
+    min_delta: 0.001
+
+output:
+  dir: ./outputs

@@ -1,0 +1,53 @@
+# 基线实验配置：简单 CNN + 基础数据增强
+# 用法：python train.py --config configs/baseline.yaml
+
+experiment_name: baseline_cnn
+seed: 42
+device: auto          # auto | cpu | cuda
+
+data:
+  root: ./data
+  num_classes: 10
+  val_size: 5000      # 从 50000 训练集中分层抽取的验证集大小
+  batch_size: 128
+  num_workers: 4
+  pin_memory: true
+  mean: [0.5, 0.5, 0.5]
+  std: [0.5, 0.5, 0.5]
+  augmentation:
+    random_crop: true
+    crop_padding: 4
+    horizontal_flip: true
+    color_jitter: false
+    jitter_brightness: 0.2
+    jitter_contrast: 0.2
+    jitter_saturation: 0.2
+    rotation: false
+    rotation_degrees: 10
+    random_erasing: false
+
+model:
+  name: baseline_cnn   # 后续可扩展 resnet18 / mobilenet_v3 等
+  width: 1.0           # 通道宽度倍率
+  dropout: 0.3
+
+train:
+  epochs: 50
+  optimizer: sgd       # sgd | adamw | adam
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 0.0005
+  scheduler: cosine    # cosine | step | none
+  warmup_epochs: 1
+  min_lr_ratio: 0.0    # cosine 退火的最低学习率比例
+  label_smoothing: 0.0
+  grad_clip: 1.0
+  amp: true            # 仅 CUDA 生效
+  log_interval: 100
+  early_stopping:
+    enabled: true
+    patience: 10
+    min_delta: 0.001
+
+output:
+  dir: ./outputs

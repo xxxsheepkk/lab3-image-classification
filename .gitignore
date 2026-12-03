@@ -1,0 +1,17 @@
+# 数据与训练输出
+data/
+outputs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# 编辑器
+.vscode/
+.idea/
+
+# 模型权重
+*.pt
+*.pth

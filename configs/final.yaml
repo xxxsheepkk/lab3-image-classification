@@ -1,0 +1,55 @@
+# 阶段 3 验证集调参后选出的最终配置：
+# 基线 CNN + crop/flip + ColorJitter + SGD + cosine，50 epoch
+# 验证集 92.64%，测试集 92.38%（seed=42）
+# 用法：python train.py --config configs/final.yaml
+
+experiment_name: final_cnn
+seed: 42
+device: auto
+
+data:
+  root: ./data
+  num_classes: 10
+  val_size: 5000
+  batch_size: 128
+  num_workers: 4
+  pin_memory: true
+  mean: [0.5, 0.5, 0.5]
+  std: [0.5, 0.5, 0.5]
+  augmentation:
+    random_crop: true
+    crop_padding: 4
+    horizontal_flip: true
+    color_jitter: true
+    jitter_brightness: 0.2
+    jitter_contrast: 0.2
+    jitter_saturation: 0.2
+    rotation: false
+    rotation_degrees: 10
+    random_erasing: false
+
+model:
+  name: baseline_cnn
+  width: 1.0
+  dropout: 0.3
+
+train:
+  epochs: 50
+  optimizer: sgd
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 0.0005
+  scheduler: cosine
+  warmup_epochs: 1
+  min_lr_ratio: 0.0
+  label_smoothing: 0.0
+  grad_clip: 1.0
+  amp: true
+  log_interval: 100
+  early_stopping:
+    enabled: true
+    patience: 10
+    min_delta: 0.001
+
+output:
+  dir: ./outputs
